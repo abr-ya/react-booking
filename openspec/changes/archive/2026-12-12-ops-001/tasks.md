@@ -20,7 +20,7 @@
 
 - [x] 4.1 Run `npm run lint` and `npm run build` — both pass.
 - [x] 4.2 Run `openspec validate ops-001 --strict` — passes.
-- [ ] 4.3 Manual check on the deployed site after the Netlify ENV (`API_BOOKING_URL=http://31.187.73.201:8800/api`) is set and the change is deployed: `/api/hotels?limit=1` returns hotel JSON, and a SPA path like `/search` serves the app. Verify: both requests `200`; the Network tab shows same-origin `/api/...` URLs with no backend host.
+- [x] 4.3 Manual check on the deployed site after the Netlify ENV (`API_BOOKING_URL=http://31.187.73.201:8800/api`) is set and the change is deployed: `/api/hotels?limit=1` returns hotel JSON, and a SPA path like `/search` serves the app. Verify: both requests `200`; the Network tab shows same-origin `/api/...` URLs with no backend host.
 
 ## Verification record
 
@@ -44,8 +44,14 @@ Run on branch `ops-001`:
 | Lint | `npm run lint` | passes |
 | Build | `npm run build` | passes (tsc + vite; only the pre-existing >500 kB chunk warning) |
 | Spec validation | `openspec validate ops-001 --strict` | `Change 'ops-001' is valid` |
+| Deployed site — API proxy (task 4.3) | `curl "<deploy>/api/hotels?limit=1"` | `200 application/json; charset=utf-8`, hotel JSON (target substituted from `API_BOOKING_URL`) |
+| Deployed site — API detail | `curl "<deploy>/api/hotels/with-rooms/65d8e8198aac7503520147e7"` | `200` |
+| Deployed site — SPA routes | `curl "<deploy>/"`, `curl "<deploy>/search"`, `curl "<deploy>/hotel/65d8e8198aac7503520147e7"` | `200 text/html` for all three |
+| Deployed bundle | `curl "<deploy>/assets/index-*.js"` then `grep -c "undefinedhotels"` / `grep -c "31.187.73.201"` | `0` and `0`; the base is `VITE_API_URL||"/api/"` |
 
-Deferred until the branch is deployed: task 4.3 (the Netlify check). It stays in this change — the change is not archived until it passes.
+The deploy checked was `https://6b1d7583a797f4abc70beec8--abr-booking.netlify.app` (branch deploy of `ops-001`, built after `API_BOOKING_URL` was set).
+
+Deferred until the branch is deployed: task 4.3 (the Netlify check). It stays in this change — the change is not archived until it passes. Completed on the `ops-001` branch deploy (see the verification table).
 
 ## Workflow follow-up
 
