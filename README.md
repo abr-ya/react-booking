@@ -7,9 +7,11 @@ A public part (search, hotel page, login/register) plus an admin part (hotel lis
 
 ```bash
 npm install
-echo "VITE_API_URL=<your API url>" > .env
+cp .env.spec .env   # VITE_API_URL=/api/ + VITE_DEV_API_TARGET
 npm run dev
 ```
+
+Requests to `/api/*` are proxied to `VITE_DEV_API_TARGET` by `vite.config.ts`; `npm run dev` fails fast if that variable is missing. `VITE_API_URL` is optional — it defaults to `/api/`.
 
 ## Scripts
 
@@ -17,10 +19,11 @@ npm run dev
 | ---------------- | --------------------------------------------------- |
 | `npm run dev`    | Vite dev server                                    |
 | `npm run build`  | type check (`tsc`) + production build              |
-| `npm run build-n`| Netlify build (generates `.env` via `nenv.js`)     |
 | `npm run lint`   | ESLint (errors only)                               |
 | `npm run fix`    | ESLint with auto-fixes                             |
 | `npm run preview`| local preview of `dist`                            |
+
+On Netlify the build command is `sed -i "s|API_BOOKING_STRING|${API_BOOKING_URL}|g" netlify.toml && npm run build`: the `/api/*` proxy target comes from the `API_BOOKING_URL` ENV variable, so no `.env` is generated for deploys.
 
 ## Stack
 

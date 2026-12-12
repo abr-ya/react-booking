@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { baseUrl } from "@/api/api";
 
 const useFetch = (url: string) => {
-  const API_URL = import.meta.env.VITE_API_URL;
-
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -12,7 +11,7 @@ const useFetch = (url: string) => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res = await axios.get(`${API_URL}${url}`);
+        const res = await axios.get(`${baseUrl}${url}`);
         setData(res.data);
       } catch (err: unknown) {
         // todo разобраться, или уйти от использования этого хука!
