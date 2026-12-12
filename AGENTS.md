@@ -61,6 +61,16 @@ src/
 - **API functions** in `src/api/api.ts` are historically named `xxxReguest` (a typo) — keep the existing spelling when editing nearby code, do not mix two spellings in one file.
 - **Forms**: react-hook-form + yup (`@hookform/resolvers`).
 
+## OpenSpec
+
+Spec-driven development via the OpenSpec CLI (v1.16.0, `spec-driven` schema, `openspec/` directory):
+
+- The operating loop for every change lives in [docs/openspec-workflow.md](docs/openspec-workflow.md) — follow it for any non-trivial change.
+- The queue of pending work is [openspec/backlog.md](openspec/backlog.md); at most one `In Progress` row at a time.
+- Plan before code: proposal, spec deltas, design and tasks are written and validated before implementation.
+- No commit without explicit user approval — propose a message, wait, then commit. Never push, merge or open a PR unless asked.
+- Commit scopes follow the workflow's list (`ui`, `state`, `routing`, `auth`, `admin`, `api`, `styles`, `docs`); `openspec` is not a scope.
+
 ## Known quirks
 
 - Two date libraries: `moment` (formatting, see `DATE_FORMAT`) and `date-fns`. Prefer date-fns for new code, do not extend moment usage.
