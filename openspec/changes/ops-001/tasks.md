@@ -19,6 +19,7 @@
 
 - [x] 4.1 Run `npm run lint` and `npm run build` — both pass.
 - [x] 4.2 Run `openspec validate ops-001 --strict` — passes.
+- [ ] 4.3 Manual check on the deployed site after the Netlify ENV (`API_BOOKING_URL=http://31.187.73.201:8800/api`) is set and the change is deployed: `/api/hotels?limit=1` returns hotel JSON, and a SPA path like `/search` serves the app. Verify: both requests `200`; the Network tab shows same-origin `/api/...` URLs with no backend host.
 
 ## Verification record
 
@@ -40,9 +41,9 @@ Run on branch `ops-001`:
 | Build | `npm run build` | passes (tsc + vite; only the pre-existing >500 kB chunk warning) |
 | Spec validation | `openspec validate ops-001 --strict` | `Change 'ops-001' is valid` |
 
-Deferred: the deployed-site check (`/api/hotels?limit=1` and a SPA route on Netlify after `API_BOOKING_URL` is set) requires a deploy, so it lives in `docs/manual-testing-backlog.md` as `manual-001-netlify-proxy`.
+Deferred until the branch is deployed: task 4.3 (the Netlify check). It stays in this change — the change is not archived until it passes.
 
 ## Workflow follow-up
 
-- Archive the change per docs/openspec-workflow.md (`openspec archive ops-001`), set the backlog row to `Done`.
+- Push the branch and let Netlify build it, run task 4.3, then archive the change per docs/openspec-workflow.md (`openspec archive ops-001`) and set the backlog row to `Done`.
 - Report the branch name and the 4–5 sentence English summary.
