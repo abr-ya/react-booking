@@ -28,7 +28,7 @@ Alternatives considered:
 
 ### 2. Relative `/api/` as the API base
 
-`VITE_API_URL` becomes `/api/` for production. Same-origin requests remove the CORS dependency entirely. No change in `src/api/api.ts` — it already concatenates `baseUrl + path`.
+`VITE_API_URL` becomes `/api/` for production, and `src/api/api.ts` falls back to `/api/` when the variable is unset (`useFetch` reuses that `baseUrl` instead of reading `import.meta.env` again). Same-origin requests remove the CORS dependency entirely, and the build needs no env variable to produce correct URLs.
 
 ### 3. Vite dev proxy instead of a direct URL in the local `.env`
 
