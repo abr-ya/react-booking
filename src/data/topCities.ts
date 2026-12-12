@@ -1,7 +1,8 @@
 export const topCities = [
   {
     title: "Milan",
-    imgSrc: "https://traveller-eu.ru/sites/default/files/styles/main_img/public/milan.webp?itok=v-RMp13v",
+    imgSrc:
+      "https://images.unsplash.com/photo-1766475341256-689f4f6ef4cf?q=80&w=1169&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
   },
   {
     title: "Vilnius",
