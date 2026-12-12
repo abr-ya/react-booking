@@ -1,5 +1,6 @@
 [build]
 command = "sed -i \"s|API_BOOKING_STRING|${API_BOOKING_URL}|g\" netlify.toml && npm run build"
+publish = "dist"
 
 [[redirects]]
 from = "/api/*"
