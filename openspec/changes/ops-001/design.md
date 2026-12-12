@@ -44,7 +44,7 @@ With the proxy approach, production needs no `.env` generation at all: the app u
 
 - [Netlify ENV var missing or misnamed → build succeeds but `/api/*` 404s] → Mitigation: verify `API_BOOKING_URL` is set in the Netlify admin UI before the first deploy of this change; check the deployed `/api/hotels?...` response manually.
 - [Proxying hides backend latency/limits behind the Netlify function-free path] → Mitigation: acceptable for a learning project; redirects are Netlify's CDN edge feature, not a function invocation.
-- [`sed -i` in the build command runs on Netlify's Linux build image] → Mitigation: the same pattern is proven in the user's example project on Netlify; local builds never execute the `sed` step.
+- [`sed -i` in the build command runs on Netlify's Linux build image] → Mitigation: the same pattern is proven in the user's example project on Netlify; local builds never execute the `sed` step. Note that the substitution also rewrites the placeholder inside the build command line itself, so a locally substituted `netlify.toml` must never be committed — the address would leak into the repo.
 - [Removing `build-n` could surprise anyone relying on it] → Mitigation: it is documented in README/AGENTS as part of this change; the script it replaces has never worked as intended.
 
 ## Migration Plan

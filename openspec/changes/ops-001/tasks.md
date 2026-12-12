@@ -2,24 +2,45 @@
 
 ## 1. Production proxy configuration
 
-- [ ] 1.1 Replace the example `netlify.toml` with the project version: build command `sed -i "s|API_BOOKING_STRING|${API_BOOKING_URL}|g" netlify.toml && npm run build`, an `/api/*  API_BOOKING_STRING:splat  200` redirect, and the `/*  /index.html  200` SPA fallback. Verify: `grep -c "API_BOOKING_STRING" netlify.toml` shows the placeholder in build command and redirect target.
-- [ ] 1.2 Delete `public/_redirects`. Verify: `ls public/_redirects` fails; `netlify.toml` is the only redirect source.
-- [ ] 1.3 Change the `.env` base to the relative path: `VITE_API_URL=/api/` (and update `.env.spec` comment if it needs one). Verify: a local `npm run build` succeeds and the built `dist` bundle contains `/api/` but no `31.187.73.201`.
+- [x] 1.1 Replace the example `netlify.toml` with the project version: build command `sed -i "s|API_BOOKING_STRING|${API_BOOKING_URL}|g" netlify.toml && npm run build`, an `/api/*  API_BOOKING_STRING/:splat  200` redirect, and the `/*  /index.html  200` SPA fallback (`API_BOOKING_URL` has no trailing slash, e.g. `http://31.187.73.201:8800/api`). Verify: `grep -n "API_BOOKING_STRING" netlify.toml` shows the placeholder in the build command and in the redirect target.
+- [x] 1.2 Delete `public/_redirects`. Verify: `ls public/_redirects` fails; `netlify.toml` is the only redirect source.
+- [x] 1.3 Change the `.env` base to the relative path: `VITE_API_URL=/api/` (and update `.env.spec` comment if it needs one). Verify: a local `npm run build` succeeds and the built `dist` bundle contains `/api/` but no `31.187.73.201`.
 
 ## 2. Development proxy
 
-- [ ] 2.1 Add the dev-server proxy to `vite.config.ts`: `server.proxy` forwarding `/api` to a target that defaults to `http://31.187.73.201:8800` and can be overridden via `VITE_DEV_API_TARGET`. Verify: `npm run dev`, open the running site, trigger a search — hotels load in the browser's Network tab as same-origin `/api/hotels?...` requests with backend responses.
+- [x] 2.1 Add the dev-server proxy to `vite.config.ts`: `server.proxy` forwarding `/api` to a target that defaults to `http://31.187.73.201:8800` and can be overridden via `VITE_DEV_API_TARGET`. Verify: `npm run dev`, open the running site, trigger a search — hotels load in the browser's Network tab as same-origin `/api/hotels?...` requests with backend responses.
 
 ## 3. Retire the broken `.env` generation
 
-- [ ] 3.1 Remove the `build-n` script from `package.json` and delete `nenv.js`. Verify: `npm run` no longer lists `build-n`; `node nenv.js` fails with no such file.
-- [ ] 3.2 Update `AGENTS.md` (Commands and Environment variables sections) and `README.md` (Scripts table) to drop `build-n` and describe the new ENV model (`API_BOOKING_URL` in Netlify, `VITE_DEV_API_TARGET` for local proxy override). Verify: `grep -rn "build-n" . --include="*.md" --include="*.json" --exclude-dir=node_modules` returns nothing.
+- [x] 3.1 Remove the `build-n` script from `package.json` and delete `nenv.js`. Verify: `npm run` no longer lists `build-n`; `node nenv.js` fails with no such file.
+- [x] 3.2 Update `AGENTS.md` (Commands and Environment variables sections) and `README.md` (Scripts table) to drop `build-n` and describe the new ENV model (`API_BOOKING_URL` in Netlify, `VITE_DEV_API_TARGET` for local proxy override). Verify: `grep -rn "build-n" . --include="*.md" --include="*.json" --exclude-dir=node_modules --exclude-dir=openspec --exclude-dir=dist` returns nothing (the change artifacts keep the historical mentions).
 
 ## 4. Verification
 
-- [ ] 4.1 Run `npm run lint` and `npm run build` — both pass.
-- [ ] 4.2 Run `openspec validate ops-001 --strict` — passes.
-- [ ] 4.3 Manual check on the deployed site after the Netlify ENV (`API_BOOKING_URL=http://31.187.73.201:8800/api`) is set and the change is deployed: `/api/hotels?limit=1` returns hotel JSON, and a SPA path like `/search` serves the app. If deployment happens outside this change, record the result in `docs/manual-testing-backlog.md` instead and note it here.
+- [x] 4.1 Run `npm run lint` and `npm run build` — both pass.
+- [x] 4.2 Run `openspec validate ops-001 --strict` — passes.
+
+## Verification record
+
+Run on branch `ops-001`:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Placeholder in `netlify.toml` | `grep -n "API_BOOKING_STRING" netlify.toml` | two hits: build command (line 2) and redirect target `API_BOOKING_STRING/:splat` (line 6) |
+| No stray redirect file | `ls public/_redirects` | no such file; `public/` holds only static images |
+| No absolute backend in bundle | `npm run build` + `grep -c "31.187.73.201" dist/assets/*.js` | `0`; bundle contains `/api/` only |
+| Dev proxy, API path | `npm run dev`, `curl "http://localhost:5173/api/hotels?limit=1"` | `200`, JSON array with hotels (proxied to the backend) |
+| Dev proxy, SPA path | `curl -o /dev/null -w "%{http_code}" http://localhost:5173/search` | `200` (index.html) |
+| `sed` substitution | `API_BOOKING_URL=http://31.187.73.201:8800/api sed "s|API_BOOKING_STRING|${API_BOOKING_URL}|g" netlify.toml` | redirect target becomes `http://31.187.73.201:8800/api/:splat`, SPA fallback unchanged |
+| Production layer emulated locally | `npm run build`, then a throwaway Node server serving `dist/` with the two Netlify rules (`/api/*` proxied, everything else → `index.html`) | `GET /api/hotels?limit=1` → `200 application/json` (hotel JSON), `GET /search` → `200 text/html`, `GET /` → `200 text/html` |
+| Scripts table | `npm run` | five scripts, no `build-n` |
+| `nenv.js` removed | `node nenv.js` | `Cannot find module` |
+| Stale docs mentions | `grep -rn "build-n" . --include="*.md" --include="*.json" --exclude-dir=node_modules --exclude-dir=openspec --exclude-dir=dist` | no output |
+| Lint | `npm run lint` | passes |
+| Build | `npm run build` | passes (tsc + vite; only the pre-existing >500 kB chunk warning) |
+| Spec validation | `openspec validate ops-001 --strict` | `Change 'ops-001' is valid` |
+
+Deferred: the deployed-site check (`/api/hotels?limit=1` and a SPA route on Netlify after `API_BOOKING_URL` is set) requires a deploy, so it lives in `docs/manual-testing-backlog.md` as `manual-001-netlify-proxy`.
 
 ## Workflow follow-up
 
