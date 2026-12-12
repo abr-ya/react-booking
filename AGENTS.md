@@ -1,0 +1,69 @@
+# AGENTS.md
+
+Instructions for AI agents (Claude Code, Codex, etc.) working in this repository.
+
+## About the project
+
+A hotel search & booking SPA (a learning project, a booking.com clone): React 18 + TypeScript + Vite. Data comes from an external REST API (the `VITE_API_URL` variable); there is no backend in this repository. It has a public part (search, hotel page, authorization) and an admin part (hotel list, hotel creation).
+
+**All documentation files in this project are written in English.**
+
+## Commands
+
+```bash
+npm run dev       # Vite dev server
+npm run build     # tsc (type check) + vite build
+npm run build-n   # same, but generates .env from Netlify variables first (nenv.js)
+npm run lint      # eslint (errors only, --quiet)
+npm run fix       # eslint --fix
+npm run preview   # local preview of the built dist
+```
+
+There are no tests in the project — the minimum after changes: `npm run lint` and `npm run build` (the build fails on type errors).
+
+## Environment variables
+
+- `VITE_API_URL` — required, the API base URL (see `src/api/api.ts`, the spec lives in `.env.spec`).
+- `.env` is not stored in git; for Netlify builds `nenv.js` generates it from process.env.
+
+## Structure
+
+```
+src/
+├── api/          # axios instance (src/api/axios.ts) and all API requests (src/api/api.ts)
+├── app/          # Redux Toolkit: store.ts, slices (hotel, search, user),
+│                 #   storage.ts (user persistence to localStorage), normalize.ts
+├── components/   # reusable UI components (Button, Input, Heading, Header,
+│                 #   Footer, Navbar, DatesPicker, Loader, ReserveModal); barrel index.ts
+├── pages/        # public pages: Home, SearchPage, HotelPage, auth (Login/Register), Error404
+├── pages2admin/  # admin pages: AdminHome, CreateHotel
+├── interfaces/   # TS interfaces (hotel, room, user, auth, form, service)
+├── hooks/        # useFetch
+├── data/         # static data (topCities, hotelPhotos)
+├── utils/        # dateHelper, rtkHelper
+├── layout/       # Layout — the wrapper for all routes
+└── constants.ts  # localStorage key, date format, image paths
+```
+
+- Routes are declared in `src/App.tsx` via `createBrowserRouter` (react-router-dom v6).
+- The user part of the state is persisted to localStorage under the key from `LOCAL_STORAGE_KEY` (`store.subscribe` in `store.ts`).
+- State types: `RootState` / `AppDispatch`, hooks `useAppSelector` / `useAppDispatch` from `src/app/store.ts`.
+
+## Import aliases
+
+`@` → `src/`, `@components` → `src/components`, `@data` → `src/data`. Declared in both `vite.config.ts` and `tsconfig.json` — when adding a new alias, update both places.
+
+## Conventions
+
+- **Styling**: CSS Modules (`*.module.css`) plus SCSS for some blocks; global styles in `src/index.css`.
+- **Prettier**: width 120, semicolons, trailing commas — do not reformat other people's code to your own scheme.
+- **Naming**: components in PascalCase, slice files as `<name>.slice.ts`, interfaces as `I<Name>` (`IHotel` etc.).
+- **API functions** in `src/api/api.ts` are historically named `xxxReguest` (a typo) — keep the existing spelling when editing nearby code, do not mix two spellings in one file.
+- **Forms**: react-hook-form + yup (`@hookform/resolvers`).
+
+## Known quirks
+
+- Two date libraries: `moment` (formatting, see `DATE_FORMAT`) and `date-fns`. Prefer date-fns for new code, do not extend moment usage.
+- `react-date-range` is an alpha version (`2.0.0-alpha.4`) — be careful when upgrading React.
+- `src/data/hotelPhotos.tsx` is a .tsx file because it contains JSX image placeholders.
+- Existing code comments are written in Russian; write new comments in English.
