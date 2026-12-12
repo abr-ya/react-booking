@@ -32,7 +32,7 @@ Alternatives considered:
 
 ### 3. Vite dev proxy instead of a direct URL in the local `.env`
 
-`vite.config.ts` gets `server.proxy: { "/api": { target: <dev target>, changeOrigin: true } }`. The dev target defaults to the current backend IP and can be overridden with a `VITE_DEV_API_TARGET` variable. This keeps one code path: the SPA always calls `/api/`.
+`vite.config.ts` gets `server.proxy: { "/api": { target: <dev target>, changeOrigin: true } }`. The dev target comes from the `VITE_DEV_API_TARGET` environment variable only — no backend address is hardcoded in the config, and `npm run dev` aborts with a clear message when the variable is missing. This keeps one code path: the SPA always calls `/api/`.
 
 Alternative considered: a direct absolute URL in the local `.env` — rejected because dev and prod behavior would diverge (CORS, headers, cookies) and every developer's `.env` would again leak the address.
 
