@@ -11,7 +11,7 @@ cp .env.spec .env   # VITE_API_URL=/api/ + VITE_DEV_API_TARGET
 npm run dev
 ```
 
-Requests to `/api/*` are proxied to `VITE_DEV_API_TARGET` by `vite.config.ts`; `npm run dev` fails fast if that variable is missing.
+Requests to `/api/*` are proxied to `VITE_DEV_API_TARGET` by `vite.config.ts`; `npm run dev` fails fast if that variable is missing. `VITE_API_URL` is optional — it defaults to `/api/`.
 
 ## Scripts
 

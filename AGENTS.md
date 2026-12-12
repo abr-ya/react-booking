@@ -22,7 +22,7 @@ There are no tests in the project — the minimum after changes: `npm run lint` 
 
 ## Environment variables
 
-- `VITE_API_URL` — the API base path; it is `/api/` everywhere (see `src/api/api.ts`, the spec lives in `.env.spec`). The SPA calls its own origin and the hosting layer proxies `/api/*` to the backend: `netlify.toml` in production, `vite.config.ts` in development.
+- `VITE_API_URL` — optional, defaults to `/api/` in code (`src/api/api.ts`). Keep it `/api/`: the SPA calls its own origin and the hosting layer proxies `/api/*` to the backend — `netlify.toml` in production, `vite.config.ts` in development. The spec lives in `.env.spec`.
 - `VITE_DEV_API_TARGET` — required for `npm run dev`: the backend origin the dev proxy forwards `/api/*` to (no `/api` suffix, e.g. `http://localhost:8800`). Not used in production builds. The dev server refuses to start without it — no backend address is hardcoded in the config.
 - `API_BOOKING_URL` — production only, set in the Netlify admin UI (e.g. `http://31.187.73.201:8800/api`). The Netlify build command substitutes it into `netlify.toml`; the address never lives in the repo or the client bundle.
 - `.env` is not stored in git (copy the keys from `.env.spec`); no `.env` generation step is needed for deploys.

@@ -1,7 +1,8 @@
-# Relative API base: the SPA calls its own origin, the hosting layer proxies
-# /api/* to the backend (Netlify in production, the Vite dev server locally).
+# Copy these keys into a local .env (the file is git-ignored).
+
+# Relative API base: the SPA calls its own origin, and the hosting layer proxies /api/*.
+# Optional — the code falls back to /api/ when it is unset.
 VITE_API_URL=/api/
 
-# Origin of the backend for the dev proxy only (no /api suffix — the path is
-# forwarded as-is). Required for `npm run dev`; ignored in production builds.
+# Backend origin for the dev proxy (no /api suffix). Required by `npm run dev`.
 VITE_DEV_API_TARGET=http://31.187.73.201:8800
